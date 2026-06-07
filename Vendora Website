@@ -1,0 +1,59 @@
+vendora-website/
+├── public/
+│   ├── images/
+│   │   ├── hero-property.jpg
+│   │   ├── logo.svg
+│   │   └── ...
+│   └── favicon.ico
+├── src/
+│   ├── app/
+│   │   ├── layout.tsx
+│   │   ├── page.tsx
+│   │   ├── leistungen/
+│   │   │   └── page.tsx
+│   │   ├── pakete/
+│   │   │   └── page.tsx
+│   │   ├── referenzen/
+│   │   │   └── page.tsx
+│   │   ├── ueber-uns/
+│   │   │   └── page.tsx
+│   │   ├── kontakt/
+│   │   │   └── page.tsx
+│   │   ├── termin-buchen/
+│   │   │   └── page.tsx
+│   │   ├── blog/
+│   │   │   └── page.tsx
+│   │   ├── impressum/
+│   │   │   └── page.tsx
+│   │   ├── datenschutz/
+│   │   │   └── page.tsx
+│   │   └── agb/
+│   │       └── page.tsx
+│   ├── components/
+│   │   ├── layout/
+│   │   │   ├── Header.tsx
+│   │   │   ├── Footer.tsx
+│   │   │   └── MobileNav.tsx
+│   │   ├── ui/
+│   │   │   ├── Button.tsx
+│   │   │   ├── Card.tsx
+│   │   │   ├── Input.tsx
+│   │   │   └── Badge.tsx
+│   │   ├── sections/
+│   │   │   ├── Hero.tsx
+│   │   │   ├── Services.tsx
+│   │   │   ├── Packages.tsx
+│   │   │   ├── Testimonials.tsx
+│   │   │   ├── Process.tsx
+│   │   │   ├── FAQ.tsx
+│   │   │   └── CTA.tsx
+│   │   ├── ContactForm.tsx
+│   │   └── WhatsAppButton.tsx
+│   ├── lib/
+│   │   └── utils.ts
+│   └── styles/
+│       └── globals.css
+├── tailwind.config.ts
+├── next.config.js
+├── package.json
+└── tsconfig.json
