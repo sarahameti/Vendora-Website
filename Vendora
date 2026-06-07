@@ -1,0 +1,1493 @@
+{
+  "name": "vendora-website",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "next": "14.2.0",
+    "react": "18.3.0",
+    "react-dom": "18.3.0",
+    "lucide-react": "^0.400.0",
+    "clsx": "^2.1.0",
+    "tailwind-merge": "^2.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/react": "^18.3.0",
+    "@types/react-dom": "^18.3.0",
+    "autoprefixer": "^10.4.19",
+    "postcss": "^8.4.38",
+    "tailwindcss": "^3.4.4",
+    "typescript": "^5.4.0"
+  }
+}
+import type { Config } from "tailwindcss";
+
+const config: Config = {
+  content: [
+    "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
+    "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
+    "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
+  ],
+  theme: {
+    extend: {
+      colors: {
+        primary: {
+          DEFAULT: "#0D0D0D",
+          light: "#2D2D2D",
+        },
+        secondary: {
+          DEFAULT: "#FAFAF8",
+          dark: "#F5F5F3",
+        },
+        accent: {
+          gold: "#C9A962",
+          "gold-light": "#D4B97A",
+          "gold-dark": "#B8944F",
+        },
+        sage: {
+          DEFAULT: "#A8B5A0",
+          light: "#BCC7B5",
+          dark: "#8FA085",
+        },
+        anthracite: "#2D2D2D",
+      },
+      fontFamily: {
+        sans: ["Inter", "system-ui", "sans-serif"],
+        display: ["Inter", "system-ui", "sans-serif"],
+      },
+      fontSize: {
+        "display-lg": ["4.5rem", { lineHeight: "1.1", letterSpacing: "-0.02em" }],
+        "display": ["3.5rem", { lineHeight: "1.15", letterSpacing: "-0.02em" }],
+        "display-sm": ["2.5rem", { lineHeight: "1.2", letterSpacing: "-0.01em" }],
+      },
+      spacing: {
+        "section": "6rem",
+        "section-sm": "4rem",
+      },
+      borderRadius: {
+        "xl": "1rem",
+        "2xl": "1.5rem",
+      },
+      boxShadow: {
+        "soft": "0 4px 20px rgba(0, 0, 0, 0.08)",
+        "medium": "0 8px 30px rgba(0, 0, 0, 0.12)",
+      },
+    },
+  },
+  plugins: [],
+};
+
+export default config;
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-secondary text-primary antialiased;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-display tracking-tight;
+  }
+}
+
+@layer components {
+  .container-narrow {
+    @apply max-w-4xl mx-auto px-4 sm:px-6;
+  }
+
+  .container-wide {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+
+  .section-padding {
+    @apply py-section-sm lg:py-section;
+  }
+
+  .text-gradient {
+    @apply bg-gradient-to-r from-primary to-anthracite bg-clip-text text-transparent;
+  }
+
+  .gold-gradient {
+    @apply bg-gradient-to-r from-accent-gold to-accent-gold-light;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
+
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
+import type { Metadata } from "next";
+import { Inter } from "next/font/google";
+import "./globals.css";
+import Header from "@/components/layout/Header";
+import Footer from "@/components/layout/Footer";
+import WhatsAppButton from "@/components/WhatsAppButton";
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  title: "VENDORA | Immobilienvermarktung Schweiz",
+  description:
+    "VENDORA übernimmt die komplette Vermarktung Ihrer Immobilie in der Deutschschweiz – von professioneller Fotografie über Performance-Marketing bis zur Verkaufsbegleitung.",
+  keywords: [
+    "Immobilienvermarktung Schweiz",
+    "Immobilienfotografie",
+    "Immobilien verkaufen",
+    "Hausverkauf Zürich",
+    "Immobilienmarketing",
+  ],
+  authors: [{ name: "VENDORA" }],
+  openGraph: {
+    title: "VENDORA | Immobilienvermarktung Schweiz",
+    description:
+      "Die komplette Vermarktung Ihrer Immobilie – von der Produktion bis zum Verkauf.",
+    url: "[vendora.ch](https://vendora.ch)",
+    siteName: "VENDORA",
+    locale: "de_CH",
+    type: "website",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+};
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <html lang="de-CH" className={inter.variable}>
+      <body className="font-sans">
+        <Header />
+        <main>{children}</main>
+        <Footer />
+        <WhatsAppButton />
+      </body>
+    </html>
+  );
+}
+import { cn } from "@/lib/utils";
+import { forwardRef, type ButtonHTMLAttributes } from "react";
+
+interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: "primary" | "secondary" | "outline" | "ghost";
+  size?: "sm" | "md" | "lg";
+  fullWidth?: boolean;
+}
+
+const Button = forwardRef<HTMLButtonElement, ButtonProps>(
+  (
+    {
+      className,
+      variant = "primary",
+      size = "md",
+      fullWidth = false,
+      children,
+      ...props
+    },
+    ref
+  ) => {
+    return (
+      <button
+        ref={ref}
+        className={cn(
+          "inline-flex items-center justify-center font-medium transition-all duration-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed",
+          {
+            "bg-primary text-white hover:bg-primary-light focus:ring-primary":
+              variant === "primary",
+            "bg-accent-gold text-primary hover:bg-accent-gold-light focus:ring-accent-gold":
+              variant === "secondary",
+            "border-2 border-primary text-primary hover:bg-primary hover:text-white focus:ring-primary":
+              variant === "outline",
+            "text-primary hover:bg-primary/5 focus:ring-primary":
+              variant === "ghost",
+            "px-4 py-2 text-sm": size === "sm",
+            "px-6 py-3 text-base": size === "md",
+            "px-8 py-4 text-lg": size === "lg",
+            "w-full": fullWidth,
+          },
+          className
+        )}
+        {...props}
+      >
+        {children}
+      </button>
+    );
+  }
+);
+
+Button.displayName = "Button";
+
+export default Button;
+import { cn } from "@/lib/utils";
+import { type HTMLAttributes } from "react";
+
+interface CardProps extends HTMLAttributes<HTMLDivElement> {
+  hover?: boolean;
+  padding?: "sm" | "md" | "lg";
+}
+
+export default function Card({
+  className,
+  hover = false,
+  padding = "md",
+  children,
+  ...props
+}: CardProps) {
+  return (
+    <div
+      className={cn(
+        "bg-white rounded-2xl shadow-soft",
+        {
+          "transition-all duration-300 hover:shadow-medium hover:-translate-y-1":
+            hover,
+          "p-4": padding === "sm",
+          "p-6": padding === "md",
+          "p-8": padding === "lg",
+        },
+        className
+      )}
+      {...props}
+    >
+      {children}
+    </div>
+  );
+}
+import { cn } from "@/lib/utils";
+import { forwardRef, type InputHTMLAttributes } from "react";
+
+interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
+  label?: string;
+  error?: string;
+}
+
+const Input = forwardRef<HTMLInputElement, InputProps>(
+  ({ className, label, error, id, ...props }, ref) => {
+    return (
+      <div className="w-full">
+        {label && (
+          <label
+            htmlFor={id}
+            className="block text-sm font-medium text-primary mb-2"
+          >
+            {label}
+          </label>
+        )}
+        <input
+          ref={ref}
+          id={id}
+          className={cn(
+            "w-full px-4 py-3 rounded-xl border border-gray-200 bg-white text-primary placeholder:text-gray-400 transition-all duration-200",
+            "focus:outline-none focus:ring-2 focus:ring-accent-gold focus:border-transparent",
+            "disabled:bg-gray-100 disabled:cursor-not-allowed",
+            error && "border-red-500 focus:ring-red-500",
+            className
+          )}
+          {...props}
+        />
+        {error && <p className="mt-1 text-sm text-red-500">{error}</p>}
+      </div>
+    );
+  }
+);
+
+Input.displayName = "Input";
+
+export default Input;
+import { cn } from "@/lib/utils";
+
+interface BadgeProps {
+  children: React.ReactNode;
+  variant?: "default" | "gold" | "sage";
+  className?: string;
+}
+
+export default function Badge({
+  children,
+  variant = "default",
+  className,
+}: BadgeProps) {
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center px-3 py-1 rounded-full text-sm font-medium",
+        {
+          "bg-primary/10 text-primary": variant === "default",
+          "bg-accent-gold/20 text-accent-gold-dark": variant === "gold",
+          "bg-sage/30 text-sage-dark": variant === "sage",
+        },
+        className
+      )}
+    >
+      {children}
+    </span>
+  );
+}
+"use client";
+
+import Link from "next/link";
+import { useState, useEffect } from "react";
+import { Menu, X, Phone } from "lucide-react";
+import Button from "@/components/ui/Button";
+import { cn } from "@/lib/utils";
+
+const navigation = [
+  { name: "Leistungen", href: "/leistungen" },
+  { name: "Pakete", href: "/pakete" },
+  { name: "Referenzen", href: "/referenzen" },
+  { name: "Über uns", href: "/ueber-uns" },
+  { name: "Blog", href: "/blog" },
+  { name: "Kontakt", href: "/kontakt" },
+];
+
+export default function Header() {
+  const [isOpen, setIsOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 20);
+    };
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  return (
+    <header
+      className={cn(
+        "fixed top-0 left-0 right-0 z-50 transition-all duration-300",
+        isScrolled
+          ? "bg-white/95 backdrop-blur-md shadow-soft"
+          : "bg-transparent"
+      )}
+    >
+      <nav className="container-wide">
+        <div className="flex items-center justify-between h-20">
+          {/* Logo */}
+          <Link href="/" className="flex items-center">
+            <span className="text-2xl font-bold tracking-tight text-primary">
+              VENDORA
+            </span>
+          </Link>
+
+          {/* Desktop Navigation */}
+          <div className="hidden lg:flex items-center gap-8">
+            {navigation.map((item) => (
+              <Link
+                key={item.name}
+                href={item.href}
+                className="text-sm font-medium text-primary/80 hover:text-primary transition-colors"
+              >
+                {item.name}
+              </Link>
+            ))}
+          </div>
+
+          {/* Desktop CTA */}
+          <div className="hidden lg:flex items-center gap-4">
+            <a
+              href="tel:+41441234567"
+              className="flex items-center gap-2 text-sm font-medium text-primary/80 hover:text-primary transition-colors"
+            >
+              <Phone className="w-4 h-4" />
+              +41 44 123 45 67
+            </a>
+            <Link href="/termin-buchen">
+              <Button variant="secondary" size="sm">
+                Termin buchen
+              </Button>
+            </Link>
+          </div>
+
+          {/* Mobile Menu Button */}
+          <button
+            className="lg:hidden p-2"
+            onClick={() => setIsOpen(!isOpen)}
+            aria-label="Toggle menu"
+          >
+            {isOpen ? (
+              <X className="w-6 h-6 text-primary" />
+            ) : (
+              <Menu className="w-6 h-6 text-primary" />
+            )}
+          </button>
+        </div>
+
+        {/* Mobile Navigation */}
+        {isOpen && (
+          <div className="lg:hidden absolute top-full left-0 right-0 bg-white border-t border-gray-100 shadow-medium">
+            <div className="py-4 px-4 space-y-1">
+              {navigation.map((item) => (
+                <Link
+                  key={item.name}
+                  href={item.href}
+                  className="block py-3 px-4 text-base font-medium text-primary hover:bg-secondary rounded-xl transition-colors"
+                  onClick={() => setIsOpen(false)}
+                >
+                  {item.name}
+                </Link>
+              ))}
+              <div className="pt-4 border-t border-gray-100 mt-4">
+                <Link href="/termin-buchen" onClick={() => setIsOpen(false)}>
+                  <Button variant="secondary" fullWidth>
+                    Termin buchen
+                  </Button>
+                </Link>
+              </div>
+            </div>
+          </div>
+        )}
+      </nav>
+    </header>
+  );
+}
+import Link from "next/link";
+import { Mail, Phone, MapPin, Instagram, Linkedin, Youtube } from "lucide-react";
+
+const footerLinks = {
+  leistungen: [
+    { name: "Fotografie & Video", href: "/leistungen/fotografie-video" },
+    { name: "Marketing & Ads", href: "/leistungen/marketing-ads" },
+    { name: "Verkaufsunterstützung", href: "/leistungen/verkaufsunterstuetzung" },
+  ],
+  unternehmen: [
+    { name: "Über uns", href: "/ueber-uns" },
+    { name: "Referenzen", href: "/referenzen" },
+    { name: "Blog", href: "/blog" },
+    { name: "Karriere", href: "/karriere" },
+  ],
+  rechtliches: [
+    { name: "Impressum", href: "/impressum" },
+    { name: "Datenschutz", href: "/datenschutz" },
+    { name: "AGB", href: "/agb" },
+  ],
+};
+
+const socialLinks = [
+  { name: "Instagram", href: "[instagram.com](https://instagram.com/vendora.ch)", icon: Instagram },
+  { name: "LinkedIn", href: "[linkedin.com](https://linkedin.com/company/vendora)", icon: Linkedin },
+  { name: "YouTube", href: "[youtube.com](https://youtube.com/@vendora)", icon: Youtube },
+];
+
+export default function Footer() {
+  return (
+    <footer className="bg-primary text-white">
+      <div className="container-wide py-16">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12">
+          {/* Brand Column */}
+          <div className="lg:col-span-2">
+            <Link href="/" className="inline-block mb-6">
+              <span className="text-2xl font-bold tracking-tight">VENDORA</span>
+            </Link>
+            <p className="text-white/70 mb-6 max-w-sm">
+              Die führende Full-Service-Vermarktungsagentur für Immobilien in der
+              Deutschschweiz.
+            </p>
+            <div className="space-y-3">
+              <a
+                href="tel:+41441234567"
+                className="flex items-center gap-3 text-white/70 hover:text-white transition-colors"
+              >
+                <Phone className="w-5 h-5" />
+                +41 44 123 45 67
+              </a>
+              <a
+                href="mailto:kontakt@vendora.ch"
+                className="flex items-center gap-3 text-white/70 hover:text-white transition-colors"
+              >
+                <Mail className="w-5 h-5" />
+                kontakt@vendora.ch
+              </a>
+              <div className="flex items-start gap-3 text-white/70">
+                <MapPin className="w-5 h-5 flex-shrink-0 mt-0.5" />
+                <span>
+                  Bahnhofstrasse 10
+                  <br />
+                  8001 Zürich
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Links Columns */}
+          <div>
+            <h4 className="font-semibold mb-4">Leistungen</h4>
+            <ul className="space-y-3">
+              {footerLinks.leistungen.map((link) => (
+                <li key={link.name}>
+                  <Link
+                    href={link.href}
+                    className="text-white/70 hover:text-white transition-colors"
+                  >
+                    {link.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="font-semibold mb-4">Unternehmen</h4>
+            <ul className="space-y-3">
+              {footerLinks.unternehmen.map((link) => (
+                <li key={link.name}>
+                  <Link
+                    href={link.href}
+                    className="text-white/70 hover:text-white transition-colors"
+                  >
+                    {link.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="font-semibold mb-4">Rechtliches</h4>
+            <ul className="space-y-3">
+              {footerLinks.rechtliches.map((link) => (
+                <li key={link.name}>
+                  <Link
+                    href={link.href}
+                    className="text-white/70 hover:text-white transition-colors"
+                  >
+                    {link.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        {/* Bottom Bar */}
+        <div className="border-t border-white/10 mt-12 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p className="text-white/50 text-sm">
+            © 2026 VENDORA. Alle Rechte vorbehalten.
+          </p>
+          <div className="flex items-center gap-4">
+            {socialLinks.map((social) => (
+              <a
+                key={social.name}
+                href={social.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-white/50 hover:text-white transition-colors"
+                aria-label={social.name}
+              >
+                <social.icon className="w-5 h-5" />
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}
+"use client";
+
+import { MessageCircle } from "lucide-react";
+
+export default function WhatsAppButton() {
+  const phoneNumber = "41441234567";
+  const message = encodeURIComponent(
+    "Hallo, ich interessiere mich für Ihre Immobilienvermarktung."
+  );
+  const whatsappUrl = `[wa.me](https://wa.me/${phoneNumber}?text=${message})`;
+
+  return (
+    <a
+      href={whatsappUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="fixed bottom-6 right-6 z-50 bg-[#25D366] text-white p-4 rounded-full shadow-lg hover:scale-110 transition-transform duration-200"
+      aria-label="WhatsApp kontaktieren"
+    >
+      <MessageCircle className="w-6 h-6" />
+    </a>
+  );
+}
+import Link from "next/link";
+import Button from "@/components/ui/Button";
+import Badge from "@/components/ui/Badge";
+import { Play, ArrowRight } from "lucide-react";
+
+export default function Hero() {
+  return (
+    <section className="relative min-h-screen flex items-center pt-20">
+      {/* Background Image */}
+      <div className="absolute inset-0 z-0">
+        <div className="absolute inset-0 bg-gradient-to-r from-primary/90 via-primary/70 to-primary/50 z-10" />
+        <img
+          src="/images/hero-property.jpg"
+          alt="Luxuriöse Immobilie"
+          className="w-full h-full object-cover"
+        />
+      </div>
+
+      {/* Content */}
+      <div className="container-wide relative z-20">
+        <div className="max-w-3xl">
+          <Badge variant="gold" className="mb-6">
+            Immobilienvermarktung neu definiert
+          </Badge>
+
+          <h1 className="text-display-sm md:text-display lg:text-display-lg text-white mb-6 text-balance">
+            Ihre Immobilie verdient mehr als Standard.
+          </h1>
+
+          <p className="text-xl md:text-2xl text-white/80 mb-10 max-w-2xl">
+            Wir übernehmen Vermarktung und Verkauf – von der ersten Aufnahme bis
+            zum unterschriebenen Vertrag.
+          </p>
+
+          <div className="flex flex-col sm:flex-row gap-4">
+            <Link href="/termin-buchen">
+              <Button variant="secondary" size="lg">
+                Kostenlose Beratung buchen
+                <ArrowRight className="w-5 h-5 ml-2" />
+              </Button>
+            </Link>
+            <Link href="/pakete">
+              <Button
+                variant="outline"
+                size="lg"
+                className="border-white text-white hover:bg-white hover:text-primary"
+              >
+                Unsere Pakete ansehen
+              </Button>
+            </Link>
+          </div>
+
+          {/* Trust Indicators */}
+          <div className="mt-16 flex flex-wrap items-center gap-8 text-white/60">
+            <div className="flex items-center gap-2">
+              <span className="text-3xl font-bold text-accent-gold">100+</span>
+              <span className="text-sm">
+                Erfolgreich
+                <br />
+                vermarktete Objekte
+              </span>
+            </div>
+            <div className="w-px h-10 bg-white/20" />
+            <div className="flex items-center gap-2">
+              <span className="text-3xl font-bold text-accent-gold">47</span>
+              <span className="text-sm">
+                Tage durchschnittliche
+                <br />
+                Verkaufsdauer
+              </span>
+            </div>
+            <div className="w-px h-10 bg-white/20" />
+            <div className="flex items-center gap-2">
+              <span className="text-3xl font-bold text-accent-gold">4.9</span>
+              <span className="text-sm">
+                Sterne auf
+                <br />
+                Google
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Scroll Indicator */}
+      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20">
+        <div className="w-6 h-10 border-2 border-white/30 rounded-full flex justify-center pt-2">
+          <div className="w-1.5 h-1.5 bg-white rounded-full animate-bounce" />
+        </div>
+      </div>
+    </section>
+  );
+}
+import { Camera, Target, Handshake, ArrowRight } from "lucide-react";
+import Link from "next/link";
+import Card from "@/components/ui/Card";
+
+const services = [
+  {
+    icon: Camera,
+    title: "Professionelle Produktion",
+    description:
+      "Fotografie, Video, Drohne, 3D-Touren – Ihre Immobilie im besten Licht.",
+    href: "/leistungen/fotografie-video",
+  },
+  {
+    icon: Target,
+    title: "Performance-Marketing",
+    description:
+      "Zielgerichtete Werbeanzeigen auf Instagram, Facebook und Google – für qualifizierte Anfragen.",
+    href: "/leistungen/marketing-ads",
+  },
+  {
+    icon: Handshake,
+    title: "Verkaufsunterstützung",
+    description:
+      "Interessentenmanagement, Besichtigungen, Verhandlung – wir begleiten bis zum Notartermin.",
+    href: "/leistungen/verkaufsunterstuetzung",
+  },
+];
+
+export default function Services() {
+  return (
+    <section className="section-padding bg-secondary">
+      <div className="container-wide">
+        <div className="text-center max-w-3xl mx-auto mb-16">
+          <h2 className="text-display-sm md:text-display mb-6">
+            Alles aus einer Hand
+          </h2>
+          <p className="text-xl text-primary/70">
+            Von der Produktion über das Marketing bis zur Verkaufsunterstützung
+            – wir übernehmen den gesamten Prozess.
+          </p>
+        </div>
+
+        <div className="grid md:grid-cols-3 gap-8">
+          {services.map((service, index) => (
+            <Card key={index} hover padding="lg" className="group">
+              <div className="w-14 h-14 bg-accent-gold/10 rounded-xl flex items-center justify-center mb-6 group-hover:bg-accent-gold/20 transition-colors">
+                <service.icon className="w-7 h-7 text-accent-gold" />
+              </div>
+              <h3 className="text-xl font-semibold mb-4">{service.title}</h3>
+              <p className="text-primary/70 mb-6">{service.description}</p>
+              <Link
+                href={service.href}
+                className="inline-flex items-center text-accent-gold-dark font-medium hover:gap-3 transition-all"
+              >
+                Mehr erfahren
+                <ArrowRight className="w-4 h-4 ml-2" />
+              </Link>
+            </Card>
+          ))}
+        </div>
+
+        <div className="text-center mt-12">
+          <Link
+            href="/leistungen"
+            className="inline-flex items-center text-primary font-medium hover:text-accent-gold-dark transition-colors"
+          >
+            Alle Leistungen entdecken
+            <ArrowRight className="w-4 h-4 ml-2" />
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+import { Check, ArrowRight } from "lucide-react";
+import Link from "next/link";
+import Card from "@/components/ui/Card";
+import Button from "@/components/ui/Button";
+import Badge from "@/components/ui/Badge";
+
+const packages = [
+  {
+    name: "VISIO",
+    subtitle: "Content-Produktion",
+    price: "ab CHF 2'900",
+    description: "Professionelle Aufnahmen für Ihre Vermarktung",
+    features: [
+      "Professionelles Fotoshooting (30 Bilder)",
+      "Videobegehung (1–2 Min.)",
+      "Drohnenaufnahmen",
+      "Bildbearbeitung",
+      "Alle Dateien in Web- & Print-Qualität",
+    ],
+    popular: false,
+  },
+  {
+    name: "IMPACTO",
+    subtitle: "Content + Marketing",
+    price: "ab CHF 6'500",
+    description: "Visuelle Produktion plus aktive Vermarktung",
+    features: [
+      "Alles aus VISIO",
+      "Cinematic Video (3–4 Min.)",
+      "10 Social-Media-Clips",
+      "3D-Tour / Virtuelle Begehung",
+      "Meta Ads Management (30 Tage)",
+      "Exposé-Erstellung",
+      "Wöchentliches Reporting",
+    ],
+    popular: true,
+  },
+  {
+    name: "VENDORA COMPLETE",
+    subtitle: "Full-Service",
+    price: "ab CHF 12'500",
+    description: "Komplette Betreuung bis zum erfolgreichen Verkauf",
+    features: [
+      "Alles aus IMPACTO",
+      "Meta + Google Ads (60 Tage)",
+      "Eigene Objekt-Landingpage",
+      "Interessentenmanagement",
+      "Telefonische Erstgespräche",
+      "Besichtigungskoordination",
+      "Verkaufsunterstützung",
+      "Dedizierter Projektmanager",
+    ],
+    popular: false,
+  },
+];
+
+export default function Packages() {
+  return (
+    <section className="section-padding bg-white">
+      <div className="container-wide">
+        <div className="text-center max-w-3xl mx-auto mb-16">
+          <h2 className="text-display-sm md:text-display mb-6">
+            Transparent. Fair. Erfolgsorientiert.
+          </h2>
+          <p className="text-xl text-primary/70">
+            Wählen Sie das Paket, das zu Ihrer Situation passt – ohne versteckte
+            Kosten.
+          </p>
+        </div>
+
+        <div className="grid lg:grid-cols-3 gap-8">
+          {packages.map((pkg, index) => (
+            <Card
+              key={index}
+              padding="lg"
+              className={`relative ${
+                pkg.popular
+                  ? "border-2 border-accent-gold ring-4 ring-accent-gold/10"
+                  : ""
+              }`}
+            >
+              {pkg.popular && (
+                <Badge
+                  variant="gold"
+                  className="absolute -top-3 left-1/2 -translate-x-1/2"
+                >
+                  Beliebteste Wahl
+                </Badge>
+              )}
+
+              <div className="text-center mb-8">
+                <h3 className="text-2xl font-bold mb-1">{pkg.name}</h3>
+                <p className="text-primary/60 mb-4">{pkg.subtitle}</p>
+                <p className="text-3xl font-bold text-accent-gold-dark">
+                  {pkg.price}
+                </p>
+              </div>
+
+              <p className="text-primary/70 text-center mb-8">
+                {pkg.description}
+              </p>
+
+              <ul className="space-y-4 mb-8">
+                {pkg.features.map((feature, featureIndex) => (
+                  <li key={featureIndex} className="flex items-start gap-3">
+                    <Check className="w-5 h-5 text-sage-dark flex-shrink-0 mt-0.5" />
+                    <span className="text-primary/80">{feature}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <Link href="/kontakt">
+                <Button
+                  variant={pkg.popular ? "secondary" : "outline"}
+                  fullWidth
+                >
+                  Paket anfragen
+                </Button>
+              </Link>
+            </Card>
+          ))}
+        </div>
+
+        <div className="text-center mt-12">
+          <Link
+            href="/pakete"
+            className="inline-flex items-center text-primary font-medium hover:text-accent-gold-dark transition-colors"
+          >
+            Pakete im Detail vergleichen
+            <ArrowRight className="w-4 h-4 ml-2" />
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+import { MessageSquare, Camera, Megaphone, KeyRound } from "lucide-react";
+
+const steps = [
+  {
+    number: "01",
+    icon: MessageSquare,
+    title: "Erstgespräch",
+    description:
+      "Wir analysieren Ihre Immobilie und definieren gemeinsam Ziele und Strategie.",
+  },
+  {
+    number: "02",
+    icon: Camera,
+    title: "Produktion",
+    description:
+      "Unser Team erstellt hochwertige Fotos, Videos und alle benötigten Materialien.",
+  },
+  {
+    number: "03",
+    icon: Megaphone,
+    title: "Vermarktung",
+    description:
+      "Wir schalten zielgerichtete Kampagnen und generieren qualifizierte Anfragen.",
+  },
+  {
+    number: "04",
+    icon: KeyRound,
+    title: "Verkauf",
+    description:
+      "Wir begleiten Interessenten, koordinieren Besichtigungen und unterstützen bis zum Abschluss.",
+  },
+];
+
+export default function Process() {
+  return (
+    <section className="section-padding bg-primary text-white">
+      <div className="container-wide">
+        <div className="text-center max-w-3xl mx-auto mb-16">
+          <h2 className="text-display-sm md:text-display mb-6">
+            So arbeiten wir
+          </h2>
+          <p className="text-xl text-white/70">
+            Von der ersten Analyse bis zum erfolgreichen Verkauf – ein
+            strukturierter Prozess für Ihren Erfolg.
+          </p>
+        </div>
+
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+          {steps.map((step, index) => (
+            <div key={index} className="relative">
+              {/* Connector Line (hidden on mobile and last item) */}
+              {index < steps.length - 1 && (
+                <div className="hidden lg:block absolute top-10 left-[calc(50%+2rem)] w-[calc(100%-4rem)] h-0.5 bg-white/20" />
+              )}
+
+              <div className="text-center">
+                <div className="relative inline-flex mb-6">
+                  <div className="w-20 h-20 bg-white/10 rounded-2xl flex items-center justify-center">
+                    <step.icon className="w-8 h-8 text-accent-gold" />
+                  </div>
+                  <span className="absolute -top-2 -right-2 w-8 h-8 bg-accent-gold rounded-full flex items-center justify-center text-sm font-bold text-primary">
+                    {step.number}
+                  </span>
+                </div>
+                <h3 className="text-xl font-semibold mb-3">{step.title}</h3>
+                <p className="text-white/70">{step.description}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+import { Quote, Star } from "lucide-react";
+import Card from "@/components/ui/Card";
+
+const testimonials = [
+  {
+    quote:
+      "Nach 8 Monaten erfolgloser Eigenvermarktung haben wir VENDORA engagiert. Innerhalb von 6 Wochen war unser Haus verkauft – zum Wunschpreis.",
+    author: "Familie Meier",
+    location: "Winterthur",
+    rating: 5,
+  },
+  {
+    quote:
+      "Die Qualität der Videos hat uns umgehauen. Endlich hat jemand gezeigt, was unsere Wohnung wirklich kann.",
+    author: "Thomas B.",
+    location: "Zürich",
+    rating: 5,
+  },
+  {
+    quote:
+      "Professionell, zuverlässig, erreichbar. So stelle ich mir Dienstleistung vor. Wir arbeiten jetzt bei jedem Projekt mit VENDORA.",
+    author: "Immobilien Huber AG",
+    location: "Luzern",
+    rating: 5,
+  },
+];
+
+export default function Testimonials() {
+  return (
+    <section className="section-padding bg-secondary">
+      <div className="container-wide">
+        <div className="text-center max-w-3xl mx-auto mb-16">
+          <h2 className="text-display-sm md:text-display mb-6">
+            Was unsere Kunden sagen
+          </h2>
+          <p className="text-xl text-primary/70">
+            Vertrauen Sie auf die Erfahrungen anderer Eigentümer und
+            Immobilienprofis.
+          </p>
+        </div>
+
+        <div className="grid md:grid-cols-3 gap-8">
+          {testimonials.map((testimonial, index) => (
+            <Card key={index} padding="lg" className="relative">
+              <Quote className="w-10 h-10 text-accent-gold/20 absolute top-6 right-6" />
+
+              <div className="flex gap-1 mb-4">
+                {[...Array(testimonial.rating)].map((_, i) => (
+                  <Star
+                    key={i}
+                    className="w-5 h-5 fill-accent-gold text-accent-gold"
+                  />
+                ))}
+              </div>
+
+              <blockquote className="text-lg text-primary/80 mb-6 relative z-10">
+                «{testimonial.quote}»
+              </blockquote>
+
+              <div className="border-t border-gray-100 pt-4">
+                <p className="font-semibold">{testimonial.author}</p>
+                <p className="text-sm text-primary/60">{testimonial.location}</p>
+              </div>
+            </Card>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+"use client";
+
+import { useState } from "react";
+import { ChevronDown } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+const faqs = [
+  {
+    question: "Wie läuft die Zusammenarbeit ab?",
+    answer:
+      "Nach dem Erstgespräch erstellen wir ein individuelles Angebot. Nach Auftragserteilung starten wir innerhalb von 5–7 Tagen mit der Produktion. Je nach Paket folgen Marketing und Verkaufsunterstützung.",
+  },
+  {
+    question: "Was kostet es?",
+    answer:
+      "Unsere Pakete beginnen bei CHF 2'900 und reichen bis CHF 18'500 für den Full-Service. Alle Preise sind Festpreise – keine Provision, keine versteckten Kosten.",
+  },
+  {
+    question: "Wie schnell wird meine Immobilie verkauft?",
+    answer:
+      "Das hängt vom Markt, Preis und Objekt ab. Im Durchschnitt verkaufen unsere Kunden innerhalb von 47 Tagen nach Kampagnenstart.",
+  },
+  {
+    question: "Arbeitet ihr mit Maklern zusammen?",
+    answer:
+      "Ja. Wir bieten Content-Pakete und Lead-Generierung auch für Makler an – auf Wunsch als White-Label.",
+  },
+  {
+    question: "Was passiert, wenn die Immobilie nicht verkauft wird?",
+    answer:
+      "Unsere Leistungen sind Festpreise. Wir arbeiten ergebnisorientiert und optimieren laufend. Sollte der Verkauf nicht zustande kommen, entstehen keine zusätzlichen Kosten.",
+  },
+];
+
+export default function FAQ() {
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
+
+  return (
+    <section className="section-padding bg-white">
+      <div className="container-narrow">
+        <div className="text-center mb-16">
+          <h2 className="text-display-sm md:text-display mb-6">
+            Häufige Fragen
+          </h2>
+          <p className="text-xl text-primary/70">
+            Hier finden Sie Antworten auf die wichtigsten Fragen.
+          </p>
+        </div>
+
+        <div className="space-y-4">
+          {faqs.map((faq, index) => (
+            <div
+              key={index}
+              className="border border-gray-200 rounded-xl overflow-hidden"
+            >
+              <button
+                onClick={() => setOpenIndex(openIndex === index ? null : index)}
+                className="w-full flex items-center justify-between p-6 text-left hover:bg-secondary/50 transition-colors"
+              >
+                <span className="font-semibold pr-4">{faq.question}</span>
+                <ChevronDown
+                  className={cn(
+                    "w-5 h-5 flex-shrink-0 transition-transform duration-200",
+                    openIndex === index && "rotate-180"
+                  )}
+                />
+              </button>
+              <div
+                className={cn(
+                  "overflow-hidden transition-all duration-200",
+                  openIndex === index ? "max-h-96" : "max-h-0"
+                )}
+              >
+                <p className="px-6 pb-6 text-primary/70">{faq.answer}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+import Link from "next/link";
+import Button from "@/components/ui/Button";
+import { ArrowRight, Phone } from "lucide-react";
+
+export default function CTA() {
+  return (
+    <section className="section-padding bg-gradient-to-br from-primary via-primary to-primary-light text-white">
+      <div className="container-narrow text-center">
+        <h2 className="text-display-sm md:text-display mb-6">
+          Bereit für den erfolgreichen Verkauf?
+        </h2>
+        <p className="text-xl text-white/80 mb-10 max-w-2xl mx-auto">
+          Vereinbaren Sie jetzt Ihr kostenloses Erstgespräch – unverbindlich und
+          vertraulich.
+        </p>
+
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+          <Link href="/termin-buchen">
+            <Button variant="secondary" size="lg">
+              Termin buchen
+              <ArrowRight className="w-5 h-5 ml-2" />
+            </Button>
+          </Link>
+          <a href="tel:+41441234567">
+            <Button
+              variant="outline"
+              size="lg"
+              className="border-white text-white hover:bg-white hover:text-primary"
+            >
+              <Phone className="w-5 h-5 mr-2" />
+              +41 44 123 45 67
+            </Button>
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}
+"use client";
+
+import { useState } from "react";
+import Input from "@/components/ui/Input";
+import Button from "@/components/ui/Button";
+import { Send } from "lucide-react";
+
+export default function ContactForm() {
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    propertyType: "",
+    location: "",
+    message: "",
+    privacy: false,
+  });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSubmitted, setIsSubmitted] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+
+    // Simulate form submission
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+
+    setIsSubmitting(false);
+    setIsSubmitted(true);
+  };
+
+  if (isSubmitted) {
+    return (
+      <div className="text-center py-12">
+        <div className="w-16 h-16 bg-sage/20 rounded-full flex items-center justify-center mx-auto mb-6">
+          <Send className="w-8 h-8 text-sage-dark" />
+        </div>
+        <h3 className="text-2xl font-semibold mb-4">Vielen Dank!</h3>
+        <p className="text-primary/70">
+          Wir haben Ihre Anfrage erhalten und melden uns innerhalb von 24
+          Stunden bei Ihnen.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-6">
+      <div className="grid md:grid-cols-2 gap-6">
+        <Input
+          label="Name *"
+          id="name"
+          type="text"
+          placeholder="Ihr vollständiger Name"
+          required
+          value={formData.name}
+          onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+        />
+        <Input
+          label="E-Mail *"
+          id="email"
+          type="email"
+          placeholder="ihre@email.ch"
+          required
+          value={formData.email}
+          onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+        />
+      </div>
+
+      <div className="grid md:grid-cols-2 gap-6">
+        <Input
+          label="Telefon"
+          id="phone"
+          type="tel"
+          placeholder="+41 ..."
+          value={formData.phone}
+          onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+        />
+        <div>
+          <label
+            htmlFor="propertyType"
+            className="block text-sm font-medium text-primary mb-2"
+          >
+            Art der Immobilie
+          </label>
+          <select
+            id="propertyType"
+            className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-white text-primary focus:outline-none focus:ring-2 focus:ring-accent-gold focus:border-transparent"
+            value={formData.propertyType}
+            onChange={(e) =>
+              setFormData({ ...formData, propertyType: e.target.value })
+            }
+          >
+            <option value="">Bitte wählen</option>
+            <option value="wohnung">Wohnung</option>
+            <option value="haus">Haus / Einfamilienhaus</option>
+            <option value="mfh">Mehrfamilienhaus</option>
+            <option value="gewerbe">Gewerbe</option>
+            <option value="andere">Andere</option>
+          </select>
+        </div>
+      </div>
+
+      <Input
+        label="Standort (PLZ oder Ort)"
+        id="location"
+        type="text"
+        placeholder="z.B. 8001 Zürich"
+        value={formData.location}
+        onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+      />
+
+      <div>
+        <label
+          htmlFor="message"
+          className="block text-sm font-medium text-primary mb-2"
+        >
+          Ihre Nachricht
+        </label>
+        <textarea
+          id="message"
+          rows={4}
+          className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-white text-primary placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-accent-gold focus:border-transparent resize-none"
+          placeholder="Erzählen Sie uns von Ihrer Immobilie..."
+          value={formData.message}
+          onChange={(e) =>
+            setFormData({ ...formData, message: e.target.value })
+          }
+        />
+      </div>
+
+      <div className="flex items-start gap-3">
+        <input
+          type="checkbox"
+          id="privacy"
+          required
+          checked={formData.privacy}
+          onChange={(e) =>
+            setFormData({ ...formData, privacy: e.target.checked })
+          }
+          className="mt-1 w-4 h-4 rounded border-gray-300 text-accent-gold focus:ring-accent-gold"
+        />
+        <label htmlFor="privacy" className="text-sm text-primary/70">
+          Ich habe die{" "}
+          <a href="/datenschutz" className="underline hover:text-primary">
+            Datenschutzerklärung
+          </a>{" "}
+          gelesen und akzeptiere sie. *
+        </label>
+      </div>
+
+      <Button
+        type="submit"
+        variant="secondary"
+        size="lg"
+        fullWidth
+        disabled={isSubmitting}
+      >
+        {isSubmitting ? "Wird gesendet..." : "Anfrage senden"}
+        <Send className="w-5 h-5 ml-2" />
+      </Button>
+    </form>
+  );
+}
+import Hero from "@/components/sections/Hero";
+import Services from "@/components/sections/Services";
+import Packages from "@/components/sections/Packages";
+import Process from "@/components/sections/Process";
+import Testimonials from "@/components/sections/Testimonials";
+import FAQ from "@/components/sections/FAQ";
+import CTA from "@/components/sections/CTA";
+
+export default function Home() {
+  return (
+    <>
+      <Hero />
+      <Services />
+      <Packages />
+      <Process />
+      <Testimonials />
+      <FAQ />
+      <CTA />
+    </>
+  );
+}
+import type { Metadata } from "next";
+import { Mail, Phone, MapPin, Clock } from "lucide-react";
+import Card from "@/components/ui/Card";
+import ContactForm from "@/components/ContactForm";
+
+export const metadata: Metadata = {
+  title: "Kontakt | VENDORA",
+  description:
+    "Kontaktieren Sie VENDORA für Ihre Immobilienvermarktung. Wir sind für Sie da – persönlich, schnell, unverbindlich.",
+};
+
+const contactInfo = [
+  {
+    icon: Phone,
+    title: "Telefon",
+    content: "+41 44 123 45 67",
+    href: "tel:+41441234567",
+  },
+  {
+    icon: Mail,
+    title: "E-Mail",
+    content: "kontakt@vendora.ch",
+    href: "mailto:kontakt@vendora.ch",
+  },
+  {
+    icon: MapPin,
+    title: "Adresse",
+    content: "Bahnhofstrasse 10, 8001 Zürich",
+    href: null,
+  },
+  {
+    icon: Clock,
+    title: "Erreichbarkeit",
+    content: "Mo–Fr: 08:00–18:00 Uhr",
+    href: null,
+  },
+];
+
+export default function KontaktPage() {
+  return (
+    <div className="pt-20">
+      {/* Hero Section */}
+      <section className="section-padding bg-primary text-white">
+        <div className="container-wide text-center">
+          <h1 className="text-display-sm md:text-display mb-6">
+            Sprechen Sie mit uns
+          </h1>
+          <p className="text-xl text-white/80 max-w-2xl mx-auto">
+            Wir sind für Sie da – persönlich, schnell, unverbindlich.
+          </p>
+        </div>
+      </section>
+
+      {/* Contact Section */}
+      <section className="section-padding bg-secondary">
+        <div className="container-wide">
+          <div className="grid lg:grid-cols-5 gap-12">
+            {/* Contact Info */}
+            <div className="lg:col-span-2 space-y-6">
+              <h2 className="text-2xl font-semibold mb-8">Direkter Kontakt</h2>
+
+              {contactInfo.map((info, index) => (
+                <div key={index} className="flex items-start gap-4">
+                  <div className="w-12 h-12 bg-accent-gold/10 rounded-xl flex items-center justify-center flex-shrink-0">
+                    <info.icon className="w-5 h-5 text-accent-gold" />
+                  </div>
+                  <div>
+                    <p className="text-sm text-primary/60 mb-1">{info.title}</p>
+                    {info.href ? (
+                      <a
+                        href={info.href}
+                        className="font-medium hover:text-accent-gold-dark transition-colors"
+                      >
+                        {info.content}
+                      </a>
+                    ) : (
+                      <p className="font-medium">{info.content}</p>
+                    )}
+                  </div>
+                </div>
+              ))}
+
+              <div className="pt-8">
+                <p className="text-primary/70 mb-4">
+                  Lieber direkt ein Gespräch vereinbaren?
+                </p>
+                <a
+                  href="/termin-buchen"
+                  className="inline-flex items-center font-medium text-accent-gold-dark hover:underline"
+                >
+                  Kostenloses Erstgespräch buchen →
+                </a>
+              </div>
+            </div>
+
+            {/* Contact Form */}
+            <Card padding="lg" className="lg:col-span-3">
+              <h2 className="text-2xl font-semibold mb-8">
+                Schreiben Sie uns
+              </h2>
+              <ContactForm />
+            </Card>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
